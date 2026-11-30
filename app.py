@@ -8,64 +8,113 @@ BASE_DIR = os.path.dirname(os.path.abspath(__file__))
 MODEL_PATH = os.path.join(BASE_DIR, "model.pkl")
 
 st.set_page_config(
-    page_title="AI Terminology Simple Definition Teller",
-    page_icon="📘",
+    page_title="AI Terminology Tutor",
     layout="centered",
 )
 
-# Custom styling for a clean, student-friendly dictionary card
+# Natural, minimalist styling with a warm nude/beige background and zero emojis
 st.markdown(
     """
     <style>
+    /* Main app background and typography */
+    .stApp {
+        background-color: #F3EAE2;
+        color: #2C221E;
+    }
+    header[data-testid="stHeader"] {
+        background-color: #F3EAE2;
+    }
+    h1, h2, h3, p, label, .stMarkdown {
+        color: #2C221E !important;
+        font-family: 'Georgia', 'Times New Roman', serif;
+    }
+    /* Text input styling */
+    .stTextInput > div > div > input {
+        background-color: #FAF6F2 !important;
+        color: #2C221E !important;
+        border: 1px solid #CBB8A9 !important;
+        border-radius: 8px !important;
+        padding: 10px 14px !important;
+    }
+    /* Quick sample term buttons */
+    .stButton > button {
+        background-color: #E8D8CC !important;
+        color: #3D2E28 !important;
+        border: 1px solid #CBB8A9 !important;
+        border-radius: 6px !important;
+        font-size: 0.85rem !important;
+        font-weight: 500 !important;
+        transition: all 0.2s ease;
+    }
+    .stButton > button:hover {
+        background-color: #DBC5B5 !important;
+        border-color: #A88E7B !important;
+        color: #1F1714 !important;
+    }
+    /* Definition card */
     .def-card {
-        background: linear-gradient(135deg, #1e293b 0%, #0f172a 100%);
-        border: 1px solid #334155;
-        border-left: 6px solid #38bdf8;
-        border-radius: 12px;
-        padding: 24px;
-        margin-top: 12px;
+        background-color: #FAF6F2;
+        border: 1px solid #D8C7B8;
+        border-left: 5px solid #8C6D58;
+        border-radius: 10px;
+        padding: 26px;
+        margin-top: 14px;
         margin-bottom: 18px;
-        color: #f8fafc;
-        box-shadow: 0 4px 16px rgba(0, 0, 0, 0.2);
+        color: #2C221E;
+        box-shadow: 0 3px 10px rgba(74, 55, 43, 0.06);
     }
     .term-title {
-        font-size: 1.65rem;
+        font-size: 1.6rem;
         font-weight: 700;
-        color: #38bdf8;
-        margin-bottom: 4px;
+        color: #3D2E28;
+        margin-bottom: 6px;
+        font-family: 'Georgia', serif;
     }
     .category-badge {
         display: inline-block;
-        background-color: #334155;
-        color: #e2e8f0;
-        padding: 3px 10px;
+        background-color: #E8D8CC;
+        color: #4A3830;
+        padding: 4px 12px;
         border-radius: 999px;
-        font-size: 0.8rem;
+        font-size: 0.78rem;
         font-weight: 600;
-        margin-bottom: 14px;
+        letter-spacing: 0.03em;
+        margin-bottom: 16px;
     }
     .def-label {
-        font-size: 0.85rem;
+        font-size: 0.78rem;
         text-transform: uppercase;
-        letter-spacing: 0.06em;
-        color: #94a3b8;
+        letter-spacing: 0.08em;
+        color: #7A6354;
         font-weight: 600;
-        margin-top: 10px;
+        margin-top: 12px;
         margin-bottom: 4px;
+        font-family: sans-serif;
     }
     .def-text {
-        font-size: 1.18rem;
-        line-height: 1.6;
-        color: #f1f5f9;
+        font-size: 1.12rem;
+        line-height: 1.65;
+        color: #2C221E;
         margin-bottom: 14px;
     }
     .analogy-box {
-        background-color: rgba(56, 189, 248, 0.1);
+        background-color: #F1E6DC;
         border-radius: 8px;
         padding: 12px 16px;
-        font-size: 1.0rem;
-        color: #bae6fd;
-        border: 1px solid rgba(56, 189, 248, 0.25);
+        font-size: 0.98rem;
+        color: #4A3830;
+        border: 1px solid #DFCFC2;
+        line-height: 1.55;
+    }
+    .match-notice {
+        background-color: #EAE0D5;
+        border: 1px solid #D2C0B0;
+        color: #4A3830;
+        padding: 10px 14px;
+        border-radius: 8px;
+        font-size: 0.92rem;
+        margin-top: 8px;
+        margin-bottom: 8px;
     }
     </style>
     """,
@@ -92,18 +141,19 @@ df_terms = artifact["df"]
 metrics = artifact.get("metrics", {})
 
 # Header
-st.title("📘 AI Terminology — Simple Definition Teller")
+st.title("AI Terminology Reference")
 st.write(
-    "Type any **AI, Machine Learning, or Deep Learning term** below (even with spaces or typos like "
-    "`back propagation`, `backprop`, or `gradint descent`) to get an instant, plain-English definition built for students."
+    "Enter any Artificial Intelligence, Machine Learning, or Deep Learning term below "
+    "(including variations with spaces or spelling differences such as "
+    "`back propagation`, `backprop`, or `gradint descent`) for a clear, concise definition."
 )
 st.caption(
-    f"📊 **Trained on {len(df_terms):,} Official AI/ML Terms** from the **Google Machine Learning Glossary** "
-    "cross-linked with **16,275 keyphrases from Hugging Face `J0nasW/AI-Dictionary`**."
+    f"Indexed across {len(df_terms):,} technical concepts from the Google Machine Learning Glossary "
+    "and 16,275 keyphrases from the J0nasW/AI-Dictionary dataset."
 )
 
 # Quick example buttons
-st.caption("💡 **Quick try (click any term):**")
+st.caption("Suggested terms:")
 quick_terms = [
     "back propagation",
     "gradient descent",
@@ -125,7 +175,7 @@ for i, sample in enumerate(quick_terms):
 
 # Search Input Box
 query = st.text_input(
-    "🔍 Enter an AI / ML Term:",
+    "Search a technical term:",
     value=st.session_state.student_query,
     placeholder="e.g., back propagation, overfitting, attention mechanism, LSTM, F1 score...",
 )
@@ -138,15 +188,18 @@ if query.strip():
 
         # Show typo / alias auto-match notification if query differs from canonical term
         if normalize_text(query) != normalize_text(top["term"]):
-            st.info(
-                f"✨ **Fuzzy / Typo Match:** Matched your input **`\"{query.strip()}\"`** "
-                f"→ **`{top['term']}`** ({confidence_pct:.0f}% match score)"
+            st.markdown(
+                f'<div class="match-notice">'
+                f'Showing closest match for <strong>"{query.strip()}"</strong>: '
+                f'<strong>{top["term"]}</strong> ({confidence_pct:.0f}% match)'
+                f'</div>',
+                unsafe_allow_html=True,
             )
 
         analogy_html = ""
         if top.get("analogy") and str(top["analogy"]).strip() and str(top["analogy"]) != "nan":
             analogy_html = f"""
-                <div class="def-label">💡 Intuition / Additional Context</div>
+                <div class="def-label">Additional Context</div>
                 <div class="analogy-box">{top['analogy']}</div>
             """
 
@@ -155,8 +208,8 @@ if query.strip():
             f"""
             <div class="def-card">
                 <div class="term-title">{top['term']}</div>
-                <span class="category-badge">🏷️ {top['category']} &nbsp;|&nbsp; 🎯 Confidence: {confidence_pct:.0f}%</span>
-                <div class="def-label">📖 Simple Student Definition</div>
+                <span class="category-badge">{top['category']} &nbsp;|&nbsp; Match Confidence: {confidence_pct:.0f}%</span>
+                <div class="def-label">Definition</div>
                 <div class="def-text">{top['simple_definition']}</div>
                 {analogy_html}
             </div>
@@ -165,30 +218,30 @@ if query.strip():
         )
 
         st.caption(
-            f"**Aliases / J0nasW Keyphrases:** `{top['aliases']}`  \n"
-            f"**Dataset Source:** `{top.get('source', 'Google ML Glossary + J0nasW/AI-Dictionary')}`"
+            f"**Recognized Variations:** {top['aliases']}  \n"
+            f"**Source:** {top.get('source', 'Google ML Glossary + J0nasW/AI-Dictionary')}"
         )
 
         # Show other close matches in case the student was looking for a related term
         if len(predictions) > 1:
-            with st.expander("🔎 See Top 3 Closest Matching Terms from the Model"):
+            with st.expander("View Related or Alternative Matches"):
                 for rank, item in enumerate(predictions, start=1):
                     st.markdown(
-                        f"**{rank}. {item['term']}** *({item['category']} — {item['confidence']*100:.0f}% score)*  \n"
+                        f"**{rank}. {item['term']}** *({item['category']} — {item['confidence']*100:.0f}% match)*  \n"
                         f"{item['simple_definition']}"
                     )
 else:
-    st.info("👆 Type an AI term above (like `back propagation`) to see its simple definition.")
+    st.write("Enter an AI or Machine Learning term above to view its definition.")
 
 st.divider()
 
 # Bottom tabs for Model Details & Full AI Dictionary Explorer
-tab1, tab2 = st.tabs(["📚 Browse Full AI Glossary Dataset", "🧠 Model Architecture & Accuracy"])
+tab1, tab2 = st.tabs(["Glossary Index", "Model Architecture & Evaluation"])
 
 with tab1:
-    st.subheader(f"All {len(df_terms):,} AI/ML Terms in the Dataset")
+    st.subheader(f"Complete Glossary ({len(df_terms):,} Terms)")
     categories = ["All Categories"] + sorted(df_terms["category"].dropna().unique().tolist())
-    selected_cat = st.selectbox("Filter by AI Domain:", categories)
+    selected_cat = st.selectbox("Filter by Domain:", categories)
 
     if selected_cat == "All Categories":
         filtered_df = df_terms
@@ -203,25 +256,28 @@ with tab1:
     )
 
 with tab2:
-    st.subheader("How the AI Definition Teller Model Works")
+    st.subheader("Model Architecture")
     st.markdown(
         """
-        1. **Real External Datasets Combined:**
-           - **Official Google Machine Learning Glossary (`developers.google.com/machine-learning/glossary`):** Provides 450+ authoritative, beginner-friendly definitions of AI, Machine Learning, Deep Learning, Generative AI, and Data Science terms.
-           - **Hugging Face `J0nasW/AI-Dictionary` (`16,275` AI keyphrases):** Cross-linked to provide real-world spelling/spacing variants (such as `graph neuralnetworks`, `back propagation`, etc.).
-        2. **Character N-Gram TF-IDF Vectorizer (`2–5 char_wb`):** Breaks input text into overlapping character chunks so spacing differences (`back propagation` vs `backpropagation`) and spelling typos (`bakcpropagation`, `gradint descent`) still produce nearly identical feature vectors.
-        3. **Multi-Layer Perceptron (`MLPClassifier` Neural Network):** A 2-hidden-layer `(128, 64)` ReLU neural network trained on **augmented student queries, aliases, abbreviations, and synthetic typos**.
-        4. **Word N-Gram + Fuzzy Sequence Alignment (`SequenceMatcher`):** Combines neural probabilities with character/word cosine similarity and edit-distance ratio for high precision.
+        1. **Dataset Foundation:**
+           - **Google Machine Learning Glossary:** Provides 730+ foundational definitions across Machine Learning, Deep Learning, NLP, Computer Vision, and Data Science.
+           - **J0nasW/AI-Dictionary (Hugging Face):** Cross-referenced with 16,275 keyphrases to map alternative spacings and spelling variations.
+        2. **Character N-Gram TF-IDF Vectorizer (2–5 char_wb):** Encodes subword character patterns so spacing variations (`back propagation` vs. `backpropagation`) and spelling errors (`bakcpropagation`, `gradint descent`) map to similar representations.
+        3. **Multi-Layer Perceptron (MLPClassifier):** A two-layer `(128, 64)` ReLU neural network trained on augmented terminology queries.
+        4. **Word N-Gram + Sequence Alignment:** Combines neural probability scores with character/word cosine similarity and edit-distance ratio.
         """
     )
 
     if metrics:
         c1, c2, c3, c4 = st.columns(4)
-        c1.metric("AI Terms Indexed", f"{metrics.get('num_terms', len(df_terms)):,}")
-        c2.metric("Augmented Training Queries", f"{metrics.get('num_training_samples', 0):,}")
-        c3.metric("Typo Benchmark (Top-1)", f"{metrics.get('benchmark_top1_accuracy', 1.0)*100:.1f}%")
-        c4.metric("Typo Benchmark (Top-3)", f"{metrics.get('benchmark_top3_accuracy', 1.0)*100:.1f}%")
+        c1.metric("Terms Indexed", f"{metrics.get('num_terms', len(df_terms)):,}")
+        c2.metric("Training Queries", f"{metrics.get('num_training_samples', 0):,}")
+        c3.metric("Top-1 Accuracy", f"{metrics.get('benchmark_top1_accuracy', 1.0)*100:.1f}%")
+        c4.metric("Top-3 Accuracy", f"{metrics.get('benchmark_top3_accuracy', 1.0)*100:.1f}%")
 
         if "eval_table" in metrics:
-            st.write("**Sample Evaluation on Student Typos, Spacing & Abbreviations:**")
-            st.dataframe(metrics["eval_table"], use_container_width=True, hide_index=True)
+            st.write("**Evaluation on Spelling & Spacing Variations:**")
+            eval_df = metrics["eval_table"].copy()
+            if "Correct" in eval_df.columns:
+                eval_df["Correct"] = eval_df["Correct"].replace({"✅": "Pass", "❌": "Fail"})
+            st.dataframe(eval_df, use_container_width=True, hide_index=True)
